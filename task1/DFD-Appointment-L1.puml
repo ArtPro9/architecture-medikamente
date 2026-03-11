@@ -1,0 +1,30 @@
+@startuml DFD-Appointment-L1
+!includeurl https://raw.githubusercontent.com/ArmanAvanesyan/DFD-PlantUML/main/DFD_Level_1.puml
+
+startDfd(Simple)
+External(e_patient, "Пациент (веб-портал / мобильное приложение)")
+External(e_notify, "Шлюз уведомлений (SMS/Push/Email)")
+
+Process("Портал пациентов + Система управления расписанием")
+    SubProcess(p_auth, "1.0", "Процесс аутентификации и управления учётной записью (OAuth2/OIDC, PKCE)")
+    SubProcess(p_book, "1.1", "Поиск доступных временных слотов и создание записи на приём")
+    SubProcess(p_consent, "1.2", "Процесс получения согласия на обработку персональных данных")
+    DataStore(ds_patient, "База данных пациентов / CRM [содержит ПДн]")
+    DataStore(ds_schedule, "Хранилище календаря и доступных слотов")
+
+DataFlows()
+' Аутентификация и управление профилем
+Flow(e_patient, p_auth, "Запрос на аутентификацию → получение токена доступа [TLS]")
+Flow(p_auth, ds_patient, "Создание/обновление профиля, контактных данных [категория: ПДн]")
+' Процесс записи
+Flow(e_patient, p_book, "Параметры запроса (выбор врача, даты, времени)")
+Flow(p_book, ds_schedule, "Бронирование временного интервала")
+Flow(p_book, ds_patient, "Связывание записи с профилем пациента")
+' Процесс согласия
+Flow(e_patient, p_consent, "Подписание электронного согласия на обработку ПДн")
+Flow(p_consent, ds_patient, "Фиксация статуса и даты согласия")
+' Уведомления
+Flow(p_book, e_notify, "Отправка уведомлений пациенту и врачу [только минимально необходимые данные]")
+Flow_Back(e_patient, p_book, "Подтверждение или отмена записи через портал")
+endDfd()
+@enduml
