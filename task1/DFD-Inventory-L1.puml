@@ -1,0 +1,21 @@
+@startuml DFD-Inventory-L1
+!includeurl https://raw.githubusercontent.com/ArmanAvanesyan/DFD-PlantUML/main/DFD_Level_1.puml
+
+startDfd(Simple)
+External(e_supplier, "Поставщик медицинского оборудования и расходных материалов")
+External(e_warehouse, "Сотрудник склада (оператор)")
+
+Process("Интеграционный шлюз: 1С:Торговля и склад ↔ 1С:Бухгалтерия")
+    SubProcess(p_procurement, "4.0", "Оформление закупок и приёмка поступившего товара")
+    SubProcess(p_inventory, "4.1", "Операции списания и перемещения ТМЦ")
+    DataStore(ds_inventory, "Складская система учёта товарно-материальных ценностей")
+    DataStore(ds_accounting, "Бухгалтерская система (финансовые проводки и отчётность)")
+
+DataFlows()
+Flow(e_supplier, p_procurement, "Получение счёта-фактуры и товарной накладной")
+Flow(p_procurement, ds_inventory, "Операция прихода товара на склад, обновление остатков")
+Flow(p_procurement, ds_accounting, "Создание финансовых проводок по поступлению")
+Flow(e_warehouse, p_inventory, "Запрос на операцию списания или перемещения ТМЦ")
+Flow(p_inventory, ds_inventory, "Обновление складских остатков и статусов хранения")
+endDfd()
+@enduml

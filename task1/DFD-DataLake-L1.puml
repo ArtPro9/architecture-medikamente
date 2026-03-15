@@ -1,0 +1,22 @@
+@startuml DFD-DataLake-L1
+!includeurl https://raw.githubusercontent.com/ArmanAvanesyan/DFD-PlantUML/main/DFD_Level_1.puml
+
+startDfd(Simple)
+External(e_analyst, "Аналитики и Data Scientists (только чтение аналитических наборов)")
+
+Process("Конвейер ETL/ELT (NiFi/dbt) + Система управления метаданными")
+    SubProcess(p_extract, "5.0", "Извлечение данных из CRM, электронных карт, 1С [локальные источники]")
+    SubProcess(p_deidentify, "5.1", "Процесс деперсонализации и маскирования конфиденциальных полей [категория: ПДн]")
+    SubProcess(p_lineage, "5.2", "Тегирование данных и трассировка lineage (маркировка PII/MedSecret)")
+    SubProcess(p_mart, "5.3", "Формирование аналитических витрин для BI и ML-моделей")
+    DataStore(ds_rawlake, "Озеро данных (сырая зона) [шифрованные данные]")
+    DataStore(ds_marts, "Аналитические витрины (обезличенные наборы)")
+
+DataFlows()
+Flow(p_extract, ds_rawlake, "Сырые данные с минимальным набором обязательных полей")
+Flow(p_extract, p_deidentify, "Передача исходных наборов для обезличивания")
+Flow(p_deidentify, p_lineage, "Обезличенные данные с метками категорий конфиденциальности")
+Flow(p_lineage, ds_marts, "Загрузка подготовленных аналитических витрин")
+Flow(e_analyst, ds_marts, "Доступ только на чтение (read-only) к аналитическим наборам")
+endDfd()
+@enduml
